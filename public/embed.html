@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Dashboards | Live Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Using iframe embedding instead of SDK -->
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1><span>Databricks</span> Live Dashboard</h1>
+                </div>
+                <nav class="main-nav">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+
+                    <a href="embed.html" class="nav-link active">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Live Dashboard</span>
+                    </a>
+                </nav>
+                <div class="user-info">
+                    <span id="user-name">Please sign in</span>
+                    <button id="auth-button" class="btn btn-primary">Sign In</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content dashboard-main">
+            <!-- Authentication Required Message -->
+            <div id="auth-required" class="auth-message">
+                <div class="auth-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>Authentication Required</h2>
+                    <p>Please sign in with your Entra ID account to access the live Databricks dashboard.</p>
+                    <button id="sign-in-btn" class="btn btn-large btn-primary">
+                        <i class="fab fa-microsoft"></i>
+                        Sign in with Microsoft
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Embed Interface -->
+            <div id="embed-interface" class="embed-container" style="display: none;">
+                <!-- Dashboard Controls -->
+                <div class="embed-controls">
+                    <div class="control-section">
+                        <div class="dashboard-header">
+                            <h2><i class="fas fa-chart-line"></i> Live Databricks Dashboard</h2>
+                            <div class="dashboard-status">
+                                <span class="status-indicator" id="connection-status">
+                                    <i class="fas fa-circle"></i>
+                                    <span id="status-text">Disconnected</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="control-actions">
+                            <button id="fullscreen-dashboard" class="btn btn-secondary" disabled>
+                                <i class="fas fa-expand"></i>
+                                Fullscreen
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-info" id="dashboard-info" style="display: none;">
+                        <div class="info-item">
+                            <i class="fas fa-server"></i>
+                            <span id="dashboard-workspace">Workspace: Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="last-updated">Last updated: Never</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Embed Area -->
+                <div class="embed-dashboard-container">
+                    <div id="dashboard-placeholder" class="dashboard-placeholder">
+                        <div class="placeholder-content">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Live Databricks Dashboard</h3>
+                            <p>Your live Databricks AI/BI dashboard will load automatically once authentication is complete.</p>
+                            <div class="placeholder-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-sync"></i>
+                                    <span>Real-time Data</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-puzzle-piece"></i>
+                                    <span>Native Integration</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-shield-check"></i>
+                                    <span>Secure Access</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Databricks Dashboard Container -->
+                    <div id="dashboard-container" class="dashboard-sdk-container" style="display: none;">
+                        <div class="sdk-overlay" id="sdk-loading">
+                            <div class="loading-content">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Initializing Databricks dashboard...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Information Panel -->
+                <div class="quick-actions-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-info-circle"></i> Dashboard Information</h3>
+                    </div>
+                    <div class="info-panel">
+                        <div class="info-row">
+                            <span class="info-label">Integration Method:</span>
+                            <span class="info-value">Official Databricks AI/BI Client SDK</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Data Refresh:</span>
+                            <span class="info-value">Real-time from Databricks</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Authentication:</span>
+                            <span class="info-value">Server-managed tokens</span>
+                        </div>
+                        <!-- Action buttons removed for simpler interface -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <i class="fas fa-cog fa-spin"></i>
+                <p>Loading dashboard...</p>
+            </div>
+        </div>
+
+        <!-- Error Toast -->
+        <div id="error-toast" class="toast error-toast" style="display: none;">
+            <div class="toast-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="error-message"></span>
+            </div>
+            <button class="toast-close" onclick="hideErrorToast()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Success Toast -->
+        <div id="success-toast" class="toast success-toast" style="display: none;">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="success-message"></span>
+            </div>
+            <button class="toast-close" onclick="hideSuccessToast()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="embed.js"></script>
+</body>
+</html>
